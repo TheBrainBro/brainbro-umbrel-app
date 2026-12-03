@@ -4,7 +4,7 @@
 # (<app-id>_<service>_1), as Umbrel apps share a network.
 
 x-app: &app
-  image: ghcr.io/thebrainbro/brainbro:1.1.1@sha256:0968888b415f8d0739195d56a376f3708270821d3601387ef6c8b0f2dc9e110f
+  image: ghcr.io/thebrainbro/brainbro:1.2.0@sha256:94fe4f9e689acd532a56348adced6fa42236badd372ad591c8521612c9339acf
   environment:
     ENVIRONMENT: production
     SECRET_KEY: ${APP_BRAINBRO_SECRET_KEY}
@@ -57,7 +57,7 @@ services:
       start_period: 20s
 
   redis:
-    image: redis:8.0-alpine@sha256:5f61955be8ab2ccee9372b84ae4d4da2e2b156f87281e3f218544055e7ee04d4
+    image: redis:8.12-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
     restart: on-failure
     user: "1000:1000"
     depends_on:
@@ -73,7 +73,7 @@ services:
 
   # Semantic search, with the model built into the image. ~600 MB of memory.
   embedder:
-    image: ghcr.io/thebrainbro/brainbro-embedder:1.1.1@sha256:524a90e8183f7cbb25156e48c677863bb310ff5f26c202e5672a79aeb5d19361
+    image: ghcr.io/thebrainbro/brainbro-embedder:1.2.0@sha256:082fef88973a2aefa94d6b5935ea0826db73ffbe6f041bb45fc37bbcbae2042e
     restart: on-failure
 
   # One-shot, as root: the app and redis run as 1000:1000, but the folders
@@ -81,7 +81,7 @@ services:
   # "Permission denied: /data/storage/avatars"). Only what isn't theirs is
   # changed, so it's quick on every start.
   permissions:
-    image: ghcr.io/thebrainbro/brainbro:1.1.1@sha256:0968888b415f8d0739195d56a376f3708270821d3601387ef6c8b0f2dc9e110f
+    image: ghcr.io/thebrainbro/brainbro:1.2.0@sha256:94fe4f9e689acd532a56348adced6fa42236badd372ad591c8521612c9339acf
     user: "0:0"
     restart: "no"
     command: ["find", "/data", "!", "-user", "1000", "-exec", "chown", "1000:1000", "{}", "+"]
