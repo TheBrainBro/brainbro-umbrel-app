@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 category: files
 name: BrainBro
-version: "1.2.0"
+version: "1.3.0"
 tagline: A self-hosted second brain. Drop it now, sort it later
 icon: https://raw.githubusercontent.com/TheBrainBro/brainbro-umbrel-app/main/brainbro-app/icon.svg
 description: >-
@@ -20,7 +20,8 @@ description: >-
 
   - Collections that nest, and a graph of how everything ties together
 
-  - Search by words and by meaning, with a model that runs on your Umbrel
+  - Search by words and by meaning, and inside PDFs, photos and recordings, with models that
+  run on your Umbrel
 
   - AI assistants (Claude, ChatGPT and others) read from and write to it through MCP
 

@@ -4,7 +4,7 @@
 # (<app-id>_<service>_1), as Umbrel apps share a network.
 
 x-app: &app
-  image: ghcr.io/thebrainbro/brainbro:1.2.0@sha256:94fe4f9e689acd532a56348adced6fa42236badd372ad591c8521612c9339acf
+  image: ghcr.io/thebrainbro/brainbro:1.3.0@sha256:6bd5123d8703bcedb1be1fe023698a6bf73067364159d60e8a17be782b296bf9
   environment:
     ENVIRONMENT: production
     SECRET_KEY: ${APP_BRAINBRO_SECRET_KEY}
@@ -22,6 +22,7 @@ x-app: &app
     POSTGRES_PASSWORD: ${APP_BRAINBRO_POSTGRES_PASSWORD}
     REDIS_URL: redis://brainbro-app_redis_1:6379/0
     EMBEDDER_URL: http://brainbro-app_embedder_1:8000
+    EXTRACTOR_URL: http://brainbro-app_extractor_1:8000
     # The first user, created on the first start only. Umbrel shows the
     # password on the app's page.
     ADMIN_USERNAME: umbrel
@@ -73,7 +74,7 @@ services:
 
   # Semantic search, with the model built into the image. ~600 MB of memory.
   embedder:
-    image: ghcr.io/thebrainbro/brainbro-embedder:1.2.0@sha256:082fef88973a2aefa94d6b5935ea0826db73ffbe6f041bb45fc37bbcbae2042e
+    image: ghcr.io/thebrainbro/brainbro-embedder:1.3.0@sha256:412b1c81baaead53d7a96dfd6dd4e7135501a1cd88764af4979dc377102d88df
     restart: on-failure
 
   # One-shot, as root: the app and redis run as 1000:1000, but the folders
@@ -81,7 +82,7 @@ services:
   # "Permission denied: /data/storage/avatars"). Only what isn't theirs is
   # changed, so it's quick on every start.
   permissions:
-    image: ghcr.io/thebrainbro/brainbro:1.2.0@sha256:94fe4f9e689acd532a56348adced6fa42236badd372ad591c8521612c9339acf
+    image: ghcr.io/thebrainbro/brainbro:1.3.0@sha256:6bd5123d8703bcedb1be1fe023698a6bf73067364159d60e8a17be782b296bf9
     user: "0:0"
     restart: "no"
     command: ["find", "/data", "!", "-user", "1000", "-exec", "chown", "1000:1000", "{}", "+"]
@@ -127,3 +128,24 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+
+  # Search inside files, turned on or off in Settings, Server, General.
+  # While it is off, the indexer waits in a small process (~25 MB) and starts
+  # its Celery worker only when it is turned on.
+  indexer:
+    <<: *app
+    restart: on-failure
+    command: ["indexer"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  # Reads the files the indexer sends it: OCR (Tesseract) and speech
+  # (Whisper), with the model built into the image. Idles at ~16 MB; the
+  # heavy tools run only while a file is being read, on one CPU at most.
+  extractor:
+    image: ghcr.io/thebrainbro/brainbro-extractor:1.3.0@sha256:1804fa251b4a1277c9e12c7a34195010b027d5f6d91268565afbc17005c8034b
+    restart: on-failure
+    cpus: 1

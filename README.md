@@ -21,10 +21,11 @@ To reach it from outside your network, for example through a Cloudflare Tunnel, 
    ```bash
    docker buildx imagetools inspect ghcr.io/thebrainbro/brainbro:X.Y.Z
    docker buildx imagetools inspect ghcr.io/thebrainbro/brainbro-embedder:X.Y.Z
+   docker buildx imagetools inspect ghcr.io/thebrainbro/brainbro-extractor:X.Y.Z
    ```
 
-2. In `brainbro-app/docker-compose.yml`, pin every BrainBro image (`x-app`, `permissions`
-   and `embedder`) to `X.Y.Z@sha256:<digest>`.
+2. In `brainbro-app/docker-compose.yml`, pin every BrainBro image (`x-app`, `permissions`,
+   `embedder` and `extractor`) to `X.Y.Z@sha256:<digest>`.
 3. In `brainbro-app/umbrel-app.yml`, change `version`.
 
 umbrelOS offers the update once the change is on `main`: it compares `version` with the
